@@ -4,6 +4,7 @@ namespace Practico1.Models
 {
     public class Producto
     {
+        [Key]
         public int Id { get; set; }
 
         [Required(ErrorMessage = "El nombre del producto es obligatorio.")]

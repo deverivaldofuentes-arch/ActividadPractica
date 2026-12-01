@@ -35,7 +35,7 @@
             </div>
         </dl>
 
-        <form asp-controller="Productos" asp-action="Delete" method="post" class="form-actions">
+        <form asp-controller="Productos" asp-action="Delete" asp-route-id="@Model.Id" method="post" class="form-actions">
             <input type="hidden" asp-for="Id" />
             <button type="submit" class="btn btn-danger">Confirmar eliminación</button>
             <a asp-controller="Productos" asp-action="Index" class="btn btn-secondary">Cancelar</a>

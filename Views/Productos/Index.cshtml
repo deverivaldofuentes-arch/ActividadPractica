@@ -1,17 +1,7 @@
-@model IEnumerable<Producto>?
+@model IEnumerable<Producto>
 
 @{
     ViewData["Title"] = "Productos registrados";
-
-    // Si el controlador aún no envía datos desde SQLite (Model es null),
-    // se utilizan productos ficticios únicamente para visualizar el diseño.
-    var sinConexionBd = Model is null;
-    var productos = Model ?? new List<Producto>
-    {
-        new() { Id = 1, Nombre = "Teclado mecánico", Descripcion = "Teclado USB con distribución en español", Precio = 45.00m, Stock = 15 },
-        new() { Id = 2, Nombre = "Mouse óptico", Descripcion = "Mouse inalámbrico ergonómico", Precio = 22.50m, Stock = 30 },
-        new() { Id = 3, Nombre = "Monitor 24 pulgadas", Descripcion = "Pantalla LED Full HD", Precio = 180.00m, Stock = 8 }
-    };
 }
 
 <section>
@@ -33,7 +23,7 @@
                 </tr>
             </thead>
             <tbody>
-                @if (!productos.Any())
+                @if (!Model.Any())
                 {
                     <tr>
                         <td colspan="6" class="table-empty">No hay productos registrados.</td>
@@ -41,7 +31,7 @@
                 }
                 else
                 {
-                    @foreach (var producto in productos)
+                    @foreach (var producto in Model)
                     {
                         <tr>
                             <td class="nowrap">@producto.Id</td>
@@ -62,9 +52,4 @@
             </tbody>
         </table>
     </div>
-
-    @if (sinConexionBd)
-    {
-        <p class="text-muted">Datos de ejemplo mostrados temporalmente hasta conectar la base de datos SQLite.</p>
-    }
 </section>

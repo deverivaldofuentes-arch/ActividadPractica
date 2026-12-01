@@ -9,7 +9,7 @@
         <h1>Editar producto</h1>
     </div>
 
-    <form asp-controller="Productos" asp-action="Edit" method="post" class="form-container">
+    <form asp-controller="Productos" asp-action="Edit" asp-route-id="@Model.Id" method="post" class="form-container">
         <input type="hidden" asp-for="Id" />
         <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
 

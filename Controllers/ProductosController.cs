@@ -1,15 +1,29 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Practico1.Data;
 using Practico1.Models;
 
 namespace Practico1.Controllers
 {
     public class ProductosController : Controller
     {
-        // Por ahora no hay conexión a SQLite; se devuelve la vista sin modelo
-        // para que muestre los datos de ejemplo hasta conectar la base de datos.
-        public IActionResult Index()
+        private readonly AppDbContext _context;
+
+        public ProductosController(AppDbContext context)
         {
-            return View();
+            _context = context;
+        }
+
+        // Lista todos los productos almacenados en SQLite.
+        [HttpGet]
+        public async Task<IActionResult> Index()
+        {
+            var productos = await _context.Productos
+                .AsNoTracking()
+                .OrderBy(p => p.Id)
+                .ToListAsync();
+
+            return View(productos);
         }
 
         // Muestra el formulario para registrar un nuevo producto.
@@ -19,11 +33,34 @@ namespace Practico1.Controllers
             return View();
         }
 
-        // Vistas temporales con datos de ejemplo mientras se conecta SQLite.
-        [HttpGet]
-        public IActionResult Details(int id)
+        // Recibe el formulario de creación, valida y guarda en SQLite.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create([Bind("Nombre,Descripcion,Precio,Stock")] Producto producto)
         {
-            var producto = ObtenerProductoEjemplo(id);
+            if (!ModelState.IsValid)
+            {
+                return View(producto);
+            }
+
+            _context.Productos.Add(producto);
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
+        }
+
+        // Muestra los detalles de un producto por ID.
+        [HttpGet]
+        public async Task<IActionResult> Details(int? id)
+        {
+            if (id is null)
+            {
+                return NotFound();
+            }
+
+            var producto = await _context.Productos
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.Id == id);
+
             if (producto is null)
             {
                 return NotFound();
@@ -32,10 +69,16 @@ namespace Practico1.Controllers
             return View(producto);
         }
 
+        // Muestra el formulario con los datos actuales para editar un producto.
         [HttpGet]
-        public IActionResult Edit(int id)
+        public async Task<IActionResult> Edit(int? id)
         {
-            var producto = ObtenerProductoEjemplo(id);
+            if (id is null)
+            {
+                return NotFound();
+            }
+
+            var producto = await _context.Productos.FindAsync(id);
             if (producto is null)
             {
                 return NotFound();
@@ -44,10 +87,49 @@ namespace Practico1.Controllers
             return View(producto);
         }
 
-        [HttpGet]
-        public IActionResult Delete(int id)
+        // Recibe los cambios, valida y actualiza el registro en SQLite.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, [Bind("Id,Nombre,Descripcion,Precio,Stock")] Producto producto)
         {
-            var producto = ObtenerProductoEjemplo(id);
+            if (id != producto.Id)
+            {
+                return NotFound();
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(producto);
+            }
+
+            var productoExistente = await _context.Productos.FindAsync(id);
+            if (productoExistente is null)
+            {
+                return NotFound();
+            }
+
+            productoExistente.Nombre = producto.Nombre;
+            productoExistente.Descripcion = producto.Descripcion;
+            productoExistente.Precio = producto.Precio;
+            productoExistente.Stock = producto.Stock;
+
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
+        }
+
+        // Muestra la confirmación antes de eliminar un producto.
+        [HttpGet]
+        public async Task<IActionResult> Delete(int? id)
+        {
+            if (id is null)
+            {
+                return NotFound();
+            }
+
+            var producto = await _context.Productos
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.Id == id);
+
             if (producto is null)
             {
                 return NotFound();
@@ -56,16 +138,20 @@ namespace Practico1.Controllers
             return View(producto);
         }
 
-        private static Producto? ObtenerProductoEjemplo(int id)
+        // Elimina el producto confirmado de SQLite.
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var ejemplos = new List<Producto>
+            var producto = await _context.Productos.FindAsync(id);
+            if (producto is null)
             {
-                new() { Id = 1, Nombre = "Teclado mecánico", Descripcion = "Teclado USB con distribución en español", Precio = 45.00m, Stock = 15 },
-                new() { Id = 2, Nombre = "Mouse óptico", Descripcion = "Mouse inalámbrico ergonómico", Precio = 22.50m, Stock = 30 },
-                new() { Id = 3, Nombre = "Monitor 24 pulgadas", Descripcion = "Pantalla LED Full HD", Precio = 180.00m, Stock = 8 }
-            };
+                return NotFound();
+            }
 
-            return ejemplos.FirstOrDefault(p => p.Id == id);
+            _context.Productos.Remove(producto);
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
         }
     }
 }
