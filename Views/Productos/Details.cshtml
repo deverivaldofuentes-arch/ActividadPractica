@@ -1,0 +1,40 @@
+@model Producto
+
+@{
+    ViewData["Title"] = "Detalles del producto";
+}
+
+<section class="form-wrapper">
+    <div class="page-header">
+        <h1>Detalles del producto</h1>
+    </div>
+
+    <div class="form-container">
+        <dl class="detail-list">
+            <div>
+                <dt>ID</dt>
+                <dd>@Model.Id</dd>
+            </div>
+            <div>
+                <dt>@Html.DisplayNameFor(m => m.Nombre)</dt>
+                <dd>@Model.Nombre</dd>
+            </div>
+            <div>
+                <dt>@Html.DisplayNameFor(m => m.Descripcion)</dt>
+                <dd>@(string.IsNullOrWhiteSpace(Model.Descripcion) ? "-" : Model.Descripcion)</dd>
+            </div>
+            <div>
+                <dt>@Html.DisplayNameFor(m => m.Precio)</dt>
+                <dd>$@Model.Precio.ToString("N2")</dd>
+            </div>
+            <div>
+                <dt>@Html.DisplayNameFor(m => m.Stock)</dt>
+                <dd>@Model.Stock</dd>
+            </div>
+        </dl>
+
+        <div class="form-actions">
+            <a asp-controller="Productos" asp-action="Index" class="btn btn-secondary">Volver</a>
+        </div>
+    </div>
+</section>

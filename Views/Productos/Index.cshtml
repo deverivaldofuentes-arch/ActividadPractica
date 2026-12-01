@@ -1,0 +1,70 @@
+@model IEnumerable<Producto>?
+
+@{
+    ViewData["Title"] = "Productos registrados";
+
+    // Si el controlador aún no envía datos desde SQLite (Model es null),
+    // se utilizan productos ficticios únicamente para visualizar el diseño.
+    var sinConexionBd = Model is null;
+    var productos = Model ?? new List<Producto>
+    {
+        new() { Id = 1, Nombre = "Teclado mecánico", Descripcion = "Teclado USB con distribución en español", Precio = 45.00m, Stock = 15 },
+        new() { Id = 2, Nombre = "Mouse óptico", Descripcion = "Mouse inalámbrico ergonómico", Precio = 22.50m, Stock = 30 },
+        new() { Id = 3, Nombre = "Monitor 24 pulgadas", Descripcion = "Pantalla LED Full HD", Precio = 180.00m, Stock = 8 }
+    };
+}
+
+<section>
+    <div class="page-header">
+        <h1>Productos registrados</h1>
+        <a class="btn btn-primary" asp-controller="Productos" asp-action="Create">Nuevo producto</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Descripción</th>
+                    <th class="text-end">Precio</th>
+                    <th class="text-end">Stock</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!productos.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="table-empty">No hay productos registrados.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var producto in productos)
+                    {
+                        <tr>
+                            <td class="nowrap">@producto.Id</td>
+                            <td>@producto.Nombre</td>
+                            <td>@(string.IsNullOrWhiteSpace(producto.Descripcion) ? "-" : producto.Descripcion)</td>
+                            <td class="text-end nowrap">$@producto.Precio.ToString("N2")</td>
+                            <td class="text-end nowrap">@producto.Stock</td>
+                            <td>
+                                <div class="table-actions">
+                                    <a class="btn btn-secondary btn-sm" asp-controller="Productos" asp-action="Details" asp-route-id="@producto.Id">Ver</a>
+                                    <a class="btn btn-primary btn-sm" asp-controller="Productos" asp-action="Edit" asp-route-id="@producto.Id">Editar</a>
+                                    <a class="btn btn-danger btn-sm" asp-controller="Productos" asp-action="Delete" asp-route-id="@producto.Id">Eliminar</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (sinConexionBd)
+    {
+        <p class="text-muted">Datos de ejemplo mostrados temporalmente hasta conectar la base de datos SQLite.</p>
+    }
+</section>

@@ -1,0 +1,44 @@
+@model Producto
+
+@{
+    ViewData["Title"] = "Eliminar producto";
+}
+
+<section class="form-wrapper">
+    <div class="page-header">
+        <h1>Eliminar producto</h1>
+    </div>
+
+    <div class="form-container">
+        <p class="confirm-message">¿Está seguro de que desea eliminar este producto?</p>
+
+        <dl class="detail-list">
+            <div>
+                <dt>ID</dt>
+                <dd>@Model.Id</dd>
+            </div>
+            <div>
+                <dt>@Html.DisplayNameFor(m => m.Nombre)</dt>
+                <dd>@Model.Nombre</dd>
+            </div>
+            <div>
+                <dt>@Html.DisplayNameFor(m => m.Descripcion)</dt>
+                <dd>@(string.IsNullOrWhiteSpace(Model.Descripcion) ? "-" : Model.Descripcion)</dd>
+            </div>
+            <div>
+                <dt>@Html.DisplayNameFor(m => m.Precio)</dt>
+                <dd>$@Model.Precio.ToString("N2")</dd>
+            </div>
+            <div>
+                <dt>@Html.DisplayNameFor(m => m.Stock)</dt>
+                <dd>@Model.Stock</dd>
+            </div>
+        </dl>
+
+        <form asp-controller="Productos" asp-action="Delete" method="post" class="form-actions">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger">Confirmar eliminación</button>
+            <a asp-controller="Productos" asp-action="Index" class="btn btn-secondary">Cancelar</a>
+        </form>
+    </div>
+</section>
